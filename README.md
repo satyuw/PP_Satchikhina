@@ -52,55 +52,55 @@ LocalStorage — локальное хранение данных в брауз�
 
 
 
-PP\_Satchikhina/
+PP_Satchikhina/
 
-├── FOND\_SKVAZHIN/
+├── FOND_SKVAZHIN/
 
 │   ├── index.html
 
-│   ├── operator\_dashboard.html
+│   ├── operator_dashboard.html
 
-│   ├── operator\_reestr.html
+│   ├── operator_reestr.html
 
-│   ├── operator\_monitoring.html
+│   ├── operator_monitoring.html
 
-│   ├── operator\_requests.html
+│   ├── operator_requests.html
 
-│   ├── operator\_reports.html
+│   ├── operator_reports.html
 
-│   ├── engineer\_dashboard.html
+│   ├── engineer_dashboard.html
 
-│   ├── engineer\_wells.html
+│   ├── engineer_wells.html
 
-│   ├── engineer\_users.html
+│   ├── engineer_users.html
 
-│   ├── engineer\_reports.html
+│   ├── engineer_reports.html
 
-│   └── engineer\_log.html
+│   └── engineer_log.html
 
 ├── docs/
 
 │   ├── login.png
 
-│   ├── operator\_dashboard.png
+│   ├── operator_dashboard.png
 
-│   ├── operator\_reestr.png
+│   ├── operator_reestr.png
 
-│   ├── operator\_monitoring.png
+│   ├── operator_monitoring.png
 
-│   ├── operator\_requests.png
+│   ├── operator_requests.png
 
-│   ├── operator\_reports.png
+│   ├── operator_reports.png
 
-│   ├── engineer\_dashboard.png
+│   ├── engineer_dashboard.png
 
-│   ├── engineer\_wells.png
+│   ├── engineer_wells.png
 
-│   ├── engineer\_users.png
+│   ├── engineer_users.png
 
-│   ├── engineer\_reports.png
+│   ├── engineer_reports.png
 
-│   ├── engineer\_log.png
+│   ├── engineer_log.png
 
 │   ├── Требования.docx
 
@@ -118,7 +118,7 @@ PP\_Satchikhina/
 
 
 
-!\[Страница входа](docs/login.png)
+![Страница входа](docs/login.png)
 
 
 
@@ -126,7 +126,7 @@ PP\_Satchikhina/
 
 
 
-!\[Главная страница оператора](docs/operator\_dashboard.png)
+![Главная страница оператора](docs/operator_dashboard.png)
 
 
 
@@ -134,7 +134,7 @@ PP\_Satchikhina/
 
 
 
-!\[Реестр скважин](docs/operator\_reestr.png)
+![Реестр скважин](docs/operator_reestr.png)
 
 
 
@@ -142,7 +142,7 @@ PP\_Satchikhina/
 
 
 
-!\[Мониторинг](docs/operator\_monitoring.png)
+![Мониторинг](docs/operator_monitoring.png)
 
 
 
@@ -150,7 +150,7 @@ PP\_Satchikhina/
 
 
 
-!\[Заявки](docs/operator\_requests.png)
+![Заявки](docs/operator_requests.png)
 
 
 
@@ -158,7 +158,7 @@ PP\_Satchikhina/
 
 
 
-!\[Отчёты](docs/operator\_reports.png)
+![Отчёты](docs/operator_reports.png)
 
 
 
@@ -166,7 +166,7 @@ PP\_Satchikhina/
 
 
 
-!\[Аналитика инженера](docs/engineer\_dashboard.png)
+![Аналитика инженера](docs/engineer_dashboard.png)
 
 
 
@@ -174,7 +174,7 @@ PP\_Satchikhina/
 
 
 
-!\[Скважины инженера](docs/engineer\_wells.png)
+![Скважины инженера](docs/engineer_wells.png)
 
 
 
@@ -182,7 +182,7 @@ PP\_Satchikhina/
 
 
 
-!\[Пользователи](docs/engineer\_users.png)
+![Пользователи](docs/engineer_users.png)
 
 
 
@@ -190,7 +190,7 @@ PP\_Satchikhina/
 
 
 
-!\[Отчёты инженера](docs/engineer\_reports.png)
+![Отчёты инженера](docs/engineer_reports.png)
 
 
 
@@ -198,7 +198,7 @@ PP\_Satchikhina/
 
 
 
-!\[Журнал действий](docs/engineer\_log.png)
+![Журнал действий](docs/engineer_log.png)
 
 
 
@@ -230,15 +230,15 @@ fond-skv.uml — исходный файл UML-диаграмм.
 
 
 
-1\. Скачать или скопировать репозиторий на компьютер.
+1. Скачать или скопировать репозиторий на компьютер.
 
-2\. Открыть папку FOND\_SKVAZHIN.
+2. Открыть папку FOND_SKVAZHIN.
 
-3\. Запустить файл index.html в современном веб-браузере.
+3. Запустить файл index.html в современном веб-браузере.
 
-4\. Для перехода к другим разделам использовать навигацию сайта.
+4. Для перехода к другим разделам использовать навигацию сайта.
 
-5\. Войти в систему:
+5. Войти в систему:
 
 &#x20;  Оператор: operator@well.ru / 12345
 
