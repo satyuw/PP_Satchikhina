@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — ФондСкважин</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tw Cen MT', 'Century Gothic', 'Segoe UI', sans-serif !important; }
+        body { display: flex; height: 100vh; background-color: #F8FAFC; color: #1E293B; }
+        .login-container { display: flex; width: 100%; height: 100vh; }
+        
+        /* Левая часть */
+        .login-left { flex: 1; background-color: #F8FAFC; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .brand-card { background-color: #FFFFFF; border-radius: 24px; padding: 40px; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03); text-align: center; }
+        .brand-card h2 { font-size: 28px; font-weight: 700; color: #1E293B; margin-bottom: 12px; }
+        .brand-card .subtitle { font-size: 15px; color: #64748B; margin-bottom: 30px; }
+        .image-wrapper { width: 100%; border-radius: 16px; overflow: hidden; height: 300px; }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Правая часть */
+        .login-right { flex: 1; background-color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; padding: 60px 100px; }
+        .form-wrapper { max-width: 460px; width: 100%; margin: 0 auto; margin-top: 10vh; }
+        .form-wrapper h1 { font-size: 36px; font-weight: 700; color: #1E293B; margin-bottom: 12px; }
+        .form-desc { font-size: 16px; color: #64748B; margin-bottom: 40px; }
+        
+        .input-group { margin-bottom: 24px; text-align: left; }
+        .input-group label { display: block; font-size: 14px; font-weight: 600; color: #1E293B; margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 14px 16px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; outline: none; transition: border-color 0.3s; }
+        .input-group input:focus { border-color: #7C90E3; }
+        
+        .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .checkbox-label { display: flex; align-items: center; font-size: 14px; }
+        .checkbox-label input { margin-right: 10px; accent-color: #7C90E3; }
+        
+        .btn-primary { width: 100%; padding: 16px; background-color: #7C90E3; color: #FFFFFF; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { background-color: #6375D6; }
+        .auth-note { text-align: center; font-size: 13px; color: #64748B; margin-top: 20px; }
+        .login-footer { text-align: center; font-size: 13px; color: #94A3B8; margin-top: auto; padding-top: 40px; }
+        
+        /* Ошибки */
+        .error-msg { display: none; background-color: #FEF2F2; color: #EF4444; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; border: 1px solid #F29C9C; }
+
+        /* Стили для модальных окон */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(30, 41, 59, 0.4); justify-content: center; align-items: center; z-index: 1000; padding: 24px; }
+        .modal-overlay.open { display: flex; }
+        .modal-content { background: #FFFFFF; border-radius: 16px; padding: 30px; width: 100%; max-width: 500px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); position: relative; text-align: center; }
+        .modal-close-btn { position: absolute; top: 15px; right: 15px; width: 30px; height: 30px; background: transparent; border: none; border-radius: 50%; font-size: 24px; color: #94A3B8; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .modal-close-btn:hover { background: #F1F5F9; color: #1E293B; }
+        .modal-icon { width: 60px; height: 60px; border-radius: 50%; background: #E0E7FF; color: #7C90E3; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 20px auto; font-weight: bold; }
+        .modal-content h3 { font-size: 20px; color: #1E293B; margin-bottom: 15px; }
+        .modal-content p { font-size: 14px; color: #64748B; margin-bottom: 15px; line-height: 1.5; text-align: left; }
+        .modal-content p.center-text { text-align: center; }
+        .btn-close { background: #7C90E3; color: #FFFFFF; border: none; border-radius: 8px; padding: 12px 30px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; transition: 0.2s; margin-top: 10px; }
+        .btn-close:hover { background: #6375D6; }
+        
+        /* Ссылки в подвале */
+        .footer-links a { color: #94A3B8; text-decoration: none; cursor: pointer; }
+        .footer-links a:hover { color: #7C90E3; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <div class="brand-card">
+                <h2>Фонд скважин</h2>
+                <p class="subtitle">Единая система учета, мониторинга и отчетности</p>
+                <div class="image-wrapper">
+                    <!-- ИСПРАВЛЕНО: убран лишний текст, путь к картинке -->
+                    <img src="img/scv_gl.png" alt="Нефтяная вышка">
+                </div>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <div class="form-wrapper">
+                <h1>Вход в систему</h1>
+                <p class="form-desc">Используйте корпоративную учетную запись</p>
+                
+                <div id="errorMsg" class="error-msg">Неверный логин или пароль.</div>
+
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label>Электронная почта</label>
+                        <input type="email" id="email" placeholder="operator@well.ru" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Пароль</label>
+                        <input type="password" id="password" placeholder="12345" required>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label"><input type="checkbox" checked> Запомнить меня</label>
+                    </div>
+                    <button type="submit" class="btn-primary">Войти</button>
+                </form>
+                <p class="auth-note">Вход только для авторизованных пользователей</p>
+                <p class="auth-note" style="margin-top: 10px; font-size: 12px;">Подсказка: operator@well.ru / engineer@well.ru, пароль 12345</p>
+            </div>
+            <!-- ВОЗВРАЩЕНЫ ССЫЛКИ В ПОДВАЛЕ -->
+            <div class="login-footer footer-links">
+                © 2026 ФондСкважин · 
+                <a onclick="openModal('privacyModal')">Политика конфиденциальности</a> · 
+                <a onclick="openModal('supportModal')">Поддержка</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ -->
+    <div class="modal-overlay" id="privacyModal" onclick="closeOnBackground(event, 'privacyModal')">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="closeModal('privacyModal')">&times;</button>
+            <div class="modal-icon">📄</div>
+            <h3>Политика конфиденциальности</h3>
+            <p>1. Настоящая Политика определяет порядок обработки и защиты персональных данных сотрудников ООО «ФондСкважин».</p>
+            <p>2. Система собирает только корпоративные данные (рабочий email, ФИО, должность) для обеспечения авторизации и ведения журнала действий.</p>
+            <p>3. Передача данных третьим лицам запрещена. Все данные хранятся на защищенных серверах компании.</p>
+            <button class="btn-close" onclick="closeModal('privacyModal')">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОДДЕРЖКА -->
+    <div class="modal-overlay" id="supportModal" onclick="closeOnBackground(event, 'supportModal')">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="closeModal('supportModal')">&times;</button>
+            <div class="modal-icon">🎧</div>
+            <h3>Техническая поддержка</h3>
+            <p class="center-text" style="margin-bottom: 10px;">Если у вас возникли проблемы с доступом, обратитесь в службу поддержки:</p>
+            <p class="center-text" style="font-weight: 700; color: #1E293B;">
+                📞 Телефон: +7 (999) 123-45-67<br>
+                ✉️ Email: it-support@fondskvazhin.ru<br>
+                🕒 Время работы: Пн-Пт с 9:00 до 18:00
+            </p>
+            <button class="btn-close" onclick="closeModal('supportModal')">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // Логика входа
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (pass !== '12345') {
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (email === 'operator@well.ru') {
+                localStorage.setItem('user_role', 'operator');
+                localStorage.setItem('user_name', 'Иванов Иван');
+                window.location.href = 'operator_dashboard.html';
+            } else if (email === 'engineer@well.ru') {
+                localStorage.setItem('user_role', 'engineer');
+                localStorage.setItem('user_name', 'Петров Петр');
+                window.location.href = 'engineer_dashboard.html';
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        // Логика модальных окон
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function closeOnBackground(event, modalId) {
+            if (event.target.id === modalId) {
+                closeModal(modalId);
+            }
+        }
+    </script>
+</body>
+</html>
