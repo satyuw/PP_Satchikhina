@@ -100,9 +100,11 @@ PP\_Satchikhina/
 
 │   ├── engineer\_reports.png
 
-│   ├── требования.docx
+│   ├── engineer\_log.png
 
-│   └── Диаграммы\_ФондСкважин.uml
+│   ├── Требования.docx
+
+│   └── fond-skv.uml
 
 └── README.md
 
@@ -192,6 +194,14 @@ PP\_Satchikhina/
 
 
 
+Журнал действий
+
+
+
+!\[Журнал действий](docs/engineer\_log.png)
+
+
+
 Документация
 
 
@@ -200,7 +210,7 @@ PP\_Satchikhina/
 
 
 
-требования.docx — требования к веб-приложению.
+Требования.docx — требования к веб-приложению.
 
 fond-skv.uml — исходный файл UML-диаграмм.
 
