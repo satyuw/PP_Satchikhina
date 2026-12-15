@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Журнал действий — ФондСкважин</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tw Cen MT', 'Century Gothic', 'Segoe UI', sans-serif !important; }
+        body { display: flex; height: 100vh; background-color: #F8FAFC; color: #1E293B; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Сайдбар */
+        .sidebar { width: 260px; flex-shrink: 0; background: #FFFFFF; border-right: 1.5px solid #E2E8F0; display: flex; flex-direction: column; padding: 24px 16px; }
+        .logo { display: flex; align-items: center; gap: 12px; padding: 0 8px; margin-bottom: 40px; }
+        .logo-mark { width: 36px; height: 36px; border-radius: 8px; background: #7C90E3; color: #FFFFFF; display: grid; place-items: center; font-family: 'Century Gothic', sans-serif; font-weight: 700; }
+        .logo-title { font-family: 'Century Gothic', sans-serif; font-size: 17px; font-weight: 700; }
+        .logo-sub { font-size: 12px; color: #64748B; }
+        .menu { display: flex; flex-direction: column; gap: 6px; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; transition: background .15s ease; }
+        .menu-item:hover { background: #F1F5F9; }
+        .menu-item.active { background: #F1F5F9; color: #7C90E3; font-weight: 700; border-right: 3px solid #7C90E3; }
+        .menu-icon { width: 16px; height: 16px; border-radius: 4px; background: #CBD5E1; }
+        .menu-item.active .menu-icon { background: #7C90E3; }
+        .user-profile { margin-top: auto; padding-top: 20px; border-top: 1px solid #E2E8F0; display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #E2E8F0; color: #64748B; display: grid; place-items: center; font-weight: 700; }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { font-size: 12px; color: #64748B; }
+        .logout-btn { width: 36px; height: 36px; border: 1.5px solid #E2E8F0; border-radius: 8px; background: #FFFFFF; color: #EF4444; display: grid; place-items: center; font-size: 16px; }
+        .logout-btn:hover { background: #FEF2F2; border-color: #F29C9C; }
+
+        /* Основная область */
+        .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar { height: 72px; flex-shrink: 0; background: #FFFFFF; border-bottom: 1.5px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .breadcrumbs { color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .breadcrumbs strong { color: #1E293B; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+        /* Бургер: на десктопе скрыт, на планшете виден */
+        .burger {
+            display: none;
+            width: 40px; height: 40px;
+            border: 1.5px solid #E2E8F0; border-radius: 8px;
+            background: #FFFFFF; cursor: pointer;
+            flex-direction: column; align-items: center; justify-content: center;
+            gap: 5px; flex-shrink: 0;
+        }
+
+        .burger span {
+            display: block;
+            width: 20px; height: 2px;
+            background: #7C90E3; border-radius: 2px;
+            transition: transform .2s ease, opacity .2s ease;
+        }
+
+        .burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .burger.open span:nth-child(2) { opacity: 0; }
+        .burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Затемнение под выехавшим меню */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(30, 41, 59, 0.45);
+            z-index: 90;
+        }
+
+        .sidebar-backdrop.show { display: block; }
+
+        .search { width: 260px; height: 38px; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 0 14px; font: inherit; }
+        .search:focus { outline: none; border-color: #7C90E3; }
+        .account { position: relative; }
+        .account-avatar { width: 38px; height: 38px; border-radius: 50%; background: #E2E8F0; color: #64748B; display: grid; place-items: center; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease; }
+        .account-avatar:hover { background: #FEF2F2; color: #EF4444; }
+        .account-tooltip { position: absolute; top: 46px; right: 0; min-width: 90px; padding: 8px 12px; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 8px; color: #EF4444; font-size: 13px; font-weight: 700; text-align: center; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: all .15s ease; z-index: 10; }
+        .account:hover .account-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .content { flex: 1; min-width: 0; padding: 32px; overflow-y: auto; }
+        h1 { font-family: 'Century Gothic', sans-serif; font-size: 28px; margin-bottom: 8px; }
+        .page-sub { color: #64748B; margin-bottom: 24px; }
+        .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+
+        .btn { display: inline-block; padding: 10px 18px; border: 0; border-radius: 8px; background: #7C90E3; color: #FFFFFF; font-family: 'Century Gothic', sans-serif; font-weight: 700; cursor: pointer; transition: background .15s ease; }
+        .btn:hover { background: #6375D6; }
+        .btn:active { background: #5263C2; }
+        .btn:focus-visible { outline: 3px solid #86D2C1; outline-offset: 2px; }
+        .btn:disabled { background: #E2E8F0; color: #94A3B8; cursor: not-allowed; }
+        .btn-secondary { background: #FFFFFF; color: #7C90E3; border: 2px solid #7C90E3; }
+        .btn-secondary:hover { background: #F8FAFC; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; white-space: nowrap; }
+
+        .card { min-width: 0; overflow: hidden; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-end; }
+        .filter-item { display: flex; flex-direction: column; gap: 6px; }
+        .filter-item small { color: #64748B; font-size: 12px; font-weight: 700; }
+        .filter-item.grow { flex: 1; min-width: 220px; }
+        .input, .select { padding: 12px 14px; border: 1.5px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; font: inherit; color: #1E293B; }
+        .select { appearance: none; -webkit-appearance: none; -moz-appearance: none; padding-right: 40px; cursor: pointer;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%2364748B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+            background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; }
+        .select:hover { border-color: #94A3B8; }
+        .select:focus { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 6.5 L6 1.5 L11 6.5' fill='none' stroke='%237C90E3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+        .input:focus, .select:focus { outline: none; border-color: #7C90E3; }
+        .filter-item .input, .filter-item .select { width: 100%; }
+
+        /* Таблица */
+        .table-wrap { width: 100%; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th { background: #F1F5F9; color: #64748B; text-align: left; padding: 12px 14px; font-size: 13px; white-space: nowrap; }
+        .table th.sortable { cursor: pointer; user-select: none; }
+        .table th.sortable:hover { color: #7C90E3; }
+        .table td { padding: 14px; border-top: 1px solid #E2E8F0; vertical-align: middle; font-size: 14px; white-space: nowrap; }
+        .table td.text-cell { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+        .table tbody tr:hover { background: #F8FAFC; }
+        .empty-row td { text-align: center; color: #64748B; padding: 32px; }
+
+        .badge { display: inline-flex; align-items: center; justify-content: center; width: 100px; height: 26px; border-radius: 13px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .badge-success { background: #ECFDF5; color: #10B981; border: 1px solid #10B981; }
+        .badge-warning { background: #FFFBEB; color: #F59E0B; border: 1px solid #F59E0B; }
+        .badge-danger { background: #FEF2F2; color: #EF4444; border: 1px solid #EF4444; }
+        .badge-info { background: #EEF2FF; color: #7C90E3; border: 1px solid #7C90E3; }
+
+        .pagination { display: flex; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+        .pagination-info { margin-left: auto; color: #64748B; font-size: 13px; }
+        .page-btn { width: 34px; height: 34px; border: 1px solid #E2E8F0; border-radius: 6px; background: #FFFFFF; color: #64748B; font: inherit; font-weight: 700; cursor: pointer; transition: all .15s ease; }
+        .page-btn:hover:not(:disabled) { border-color: #7C90E3; color: #7C90E3; }
+        .page-btn.active { background: #7C90E3; border-color: #7C90E3; color: #FFFFFF; }
+        .page-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* Карточный список записей (только для узких экранов) */
+        .log-cards { display: none; }
+
+        .log-card {
+            border: 1.5px solid #E2E8F0; border-radius: 10px;
+            padding: 14px 16px; margin-bottom: 12px;
+            background: #FFFFFF;
+        }
+
+        .log-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        .log-card-date { font-size: 12px; color: #64748B; margin-bottom: 4px; }
+        .log-card-object { font-weight: 700; margin-bottom: 4px; }
+        .log-card-text { font-size: 13px; color: #64748B; margin-bottom: 10px; }
+        .log-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .empty-cards { text-align: center; color: #64748B; padding: 32px; }
+
+        /* Модальное окно деталей */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(30, 41, 59, 0.45); justify-content: center; align-items: center; padding: 24px; z-index: 100; }
+        .modal-overlay.open { display: flex; }
+        .modal { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 32px; }
+        .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+        .modal-title { font-family: 'Century Gothic', sans-serif; font-size: 22px; font-weight: 700; }
+        .modal-sub { color: #64748B; margin-top: 6px; }
+        .modal-close { width: 36px; height: 36px; border: 1.5px solid #E2E8F0; border-radius: 8px; background: #FFFFFF; color: #64748B; font-size: 18px; cursor: pointer; }
+        .modal-close:hover { background: #F1F5F9; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+
+        .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+        .detail-item { padding: 14px 16px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; }
+        .detail-item.full { grid-column: 1 / -1; }
+        .detail-item small { display: block; color: #64748B; font-size: 12px; margin-bottom: 4px; }
+        .detail-item strong { font-size: 15px; font-weight: 700; }
+        .diff { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .diff .before { background: #FEF2F2; border-color: #F29C9C; }
+        .diff .after { background: #ECFDF5; border-color: #10B981; }
+
+        .toast { position: fixed; right: 32px; bottom: 32px; padding: 16px 22px; border-radius: 8px; background: #ECFDF5; color: #10B981; border: 1.5px solid #10B981; font-weight: 700; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all .25s ease; z-index: 200; }
+        .toast.show { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .footer { padding: 24px 32px; color: #64748B; font-size: 12px; border-top: 1px solid #E2E8F0; }
+
+        @media (max-width: 800px) {
+            .detail-grid, .diff { grid-template-columns: 1fr; }
+        }
+
+        /* Планшет: бургер-меню + таблица без колонки «Описание» */
+        @media (max-width: 1050px) {
+            .burger { display: flex; }
+            .topbar { padding: 0 18px; }
+            .content { padding: 20px 18px; }
+
+            .sidebar {
+                position: fixed;
+                top: 0; left: 0; bottom: 0;
+                height: 100vh;
+                z-index: 100;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 4px 0 24px rgba(30, 41, 59, .12);
+            }
+
+            .sidebar.open { transform: translateX(0); }
+
+            .col-text { display: none; }
+
+            .table th, .table td { padding: 11px 10px; }
+        }
+
+        /* Телефон: вместо таблицы — карточки */
+        @media (max-width: 640px) {
+            body { display: block; height: auto; }
+            .main-content { min-height: 100vh; }
+            .content { overflow-y: visible; }
+            .page-head { align-items: flex-start; flex-direction: column; }
+
+            .filters { align-items: stretch; flex-direction: column; }
+            .filter-item.grow { min-width: 0; }
+            .filter-item .input, .filter-item .select { width: 100%; }
+
+            .log-table-wrap { display: none; }
+            .log-cards { display: block; }
+
+            .modal { padding: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="logo">
+            <div class="logo-mark">Ф</div>
+            <div>
+                <div class="logo-title">ФондСкважин</div>
+                <div class="logo-sub">Инженер</div>
+            </div>
+        </div>
+
+        <nav class="menu">
+            <a href="engineer_dashboard.html" class="menu-item"><span class="menu-icon"></span>Аналитика</a>
+            <a href="engineer_wells.html" class="menu-item"><span class="menu-icon"></span>Скважины</a>
+            <a href="engineer_users.html" class="menu-item"><span class="menu-icon"></span>Пользователи</a>
+            <a href="engineer_reports.html" class="menu-item"><span class="menu-icon"></span>Отчёты</a>
+            <a href="engineer_log.html" class="menu-item active"><span class="menu-icon"></span>Журнал действий</a>
+        </nav>
+
+        <div class="user-profile">
+            <div class="avatar">П</div>
+            <div class="user-info">
+                <div class="user-name">Петров П.</div>
+                <div class="user-role">Инженер</div>
+            </div>
+            <a class="logout-btn" href="index.html" title="Выйти">⎋</a>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="burger" type="button" id="burgerBtn" aria-label="Открыть меню">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="breadcrumbs">Главная / Кабинет / <strong>Журнал действий</strong></div>
+            </div>
+
+            <div class="topbar-right">
+                <a class="account" href="index.html" title="Выйти">
+                    <div class="account-avatar">П</div>
+                    <div class="account-tooltip">Выйти</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="page-head">
+                <div>
+                    <h1>Журнал действий</h1>
+                    <p class="page-sub" id="logCount"></p>
+                </div>
+
+                <button class="btn" type="button" id="exportBtn">Экспорт в CSV</button>
+            </div>
+
+            <div class="card">
+                <div class="filters">
+                    <div class="filter-item grow">
+                        <small>Поиск</small>
+                        <input class="input" type="search" id="filterSearch" placeholder="Объект или описание">
+                    </div>
+
+                    <div class="filter-item">
+                        <small>Пользователь</small>
+                        <select class="select" id="filterUser">
+                            <option value="">Все пользователи</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item">
+                        <small>Действие</small>
+                        <select class="select" id="filterType">
+                            <option value="">Все действия</option>
+                            <option value="login">Вход</option>
+                            <option value="create">Создание</option>
+                            <option value="update">Изменение</option>
+                            <option value="delete">Удаление</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item">
+                        <small>С даты</small>
+                        <input class="input" type="date" id="filterFrom">
+                    </div>
+
+                    <div class="filter-item">
+                        <small>По дату</small>
+                        <input class="input" type="date" id="filterTo">
+                    </div>
+
+                    <button class="btn btn-secondary" type="button" id="resetFilters">Сбросить</button>
+                </div>
+
+                <div class="table-wrap log-table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="iso">Дата и время ↕</th>
+                                <th class="sortable" data-sort="user">Пользователь ↕</th>
+                                <th>Действие</th>
+                                <th>Объект</th>
+                                <th class="col-text">Описание</th>
+                                <th>Подробнее</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Карточный список: показывается только на телефоне -->
+                <div class="log-cards" id="logCards"></div>
+
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+
+        <footer class="footer">© 2026 ФондСкважин · Учет и мониторинг фонда скважин</footer>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ЗАПИСИ -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title" id="detailTitle"></div>
+                    <div class="modal-sub" id="detailSub"></div>
+                </div>
+                <button class="modal-close" type="button" id="closeDetailBtn">×</button>
+            </div>
+
+            <div class="detail-grid" id="detailGrid"></div>
+
+            <div class="diff">
+                <div class="detail-item before">
+                    <small>Было</small>
+                    <strong id="detailBefore"></strong>
+                </div>
+                <div class="detail-item after">
+                    <small>Стало</small>
+                    <strong id="detailAfter"></strong>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" type="button" id="okDetailBtn">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const log = [
+            { id: 14, iso: '2026-12-02 07:30', user: 'Петров П.', type: 'login', object: 'Система', text: 'Вход в систему', ip: '192.168.1.24', before: '—', after: '—' },
+            { id: 13, iso: '2026-12-01 16:44', user: 'Соколов И.', type: 'update', object: 'СКВ-0101', text: 'Обновлены суточные показатели', ip: '192.168.1.41', before: 'Дебит: 33,8 м³/сут', after: 'Дебит: 35,0 м³/сут' },
+            { id: 12, iso: '2026-12-01 14:10', user: 'Тимофеев Д.', type: 'update', object: 'СКВ-0094', text: 'Статус изменён на «В ремонте»', ip: '192.168.1.33', before: 'Статус: В работе', after: 'Статус: В ремонте' },
+            { id: 11, iso: '2026-11-30 20:36', user: 'Дубровин С.', type: 'login', object: 'Система', text: 'Вход в систему', ip: '192.168.1.17', before: '—', after: '—' },
+            { id: 10, iso: '2026-11-30 18:12', user: 'Иванова Ю.', type: 'create', object: 'Заявка №48', text: 'Создана заявка на ремонт СКВ-0094', ip: '192.168.1.33', before: '—', after: 'Заявка №48: плановый ремонт' },
+            { id: 9, iso: '2026-11-27 11:05', user: 'Петров П.', type: 'delete', object: 'Пользователь', text: 'Удалена учётная запись «Тест Тестов»', ip: '192.168.1.24', before: 'Тест Тестов, Наблюдатель', after: '—' },
+            { id: 8, iso: '2026-11-24 21:10', user: 'Иванов И.', type: 'update', object: 'СКВ-0045', text: 'Статус изменён на «Бездействует»', ip: '192.168.1.17', before: 'Статус: В работе', after: 'Статус: Бездействует' },
+            { id: 7, iso: '2026-11-23 09:20', user: 'Тимофеев Д.', type: 'update', object: 'СКВ-0031', text: 'Обновлены суточные показатели', ip: '192.168.1.41', before: 'Дебит: 54,0 м³/сут', after: 'Дебит: 56,4 м³/сут' },
+            { id: 6, iso: '2026-11-21 13:45', user: 'Бекзат А.', type: 'create', object: 'Заявка №47', text: 'Создана заявка на ремонт СКВ-0014', ip: '192.168.1.33', before: '—', after: 'Заявка №47: замена НКТ' },
+            { id: 5, iso: '2026-11-20 10:00', user: 'Данияр К.', type: 'create', object: 'Отчёт', text: 'Сформирован месячный отчёт за октябрь', ip: '192.168.1.24', before: '—', after: 'Отчёт: PDF' },
+            { id: 4, iso: '2026-11-18 15:30', user: 'Данияр К.', type: 'create', object: 'СКВ-0117', text: 'Добавлена новая скважина', ip: '192.168.1.24', before: '—', after: 'СКВ-0117, Восточное, 2390 м' },
+            { id: 3, iso: '2026-11-15 08:50', user: 'Мадина О.', type: 'login', object: 'Система', text: 'Вход в систему', ip: '192.168.1.58', before: '—', after: '—' },
+            { id: 2, iso: '2026-11-12 12:15', user: 'Ерлан Н.', type: 'update', object: 'СКВ-0063', text: 'Изменена глубина скважины', ip: '192.168.1.41', before: 'Глубина: 2540 м', after: 'Глубина: 2555 м' },
+            { id: 1, iso: '2026-11-10 09:05', user: 'Данияр К.', type: 'update', object: 'Пользователь', text: 'Изменена роль Мадины О.', ip: '192.168.1.24', before: 'Роль: Оператор', after: 'Роль: Наблюдатель' }
+        ];
+
+        const TYPES = {
+            login: ['Вход', 'badge-info'],
+            create: ['Создание', 'badge-success'],
+            update: ['Изменение', 'badge-warning'],
+            delete: ['Удаление', 'badge-danger']
+        };
+
+        const PER_PAGE = 6;
+        let page = 1;
+        let sortKey = 'iso';
+        let sortDir = -1;
+
+        const body = document.getElementById('logBody');
+        const cardsList = document.getElementById('logCards');
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        const toast = document.getElementById('toast');
+        let toastTimer;
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ---------- Мобильное меню ----------
+        const burgerBtn = document.getElementById('burgerBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        function toggleSidebar(force) {
+            const open = force !== undefined ? force : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', open);
+            burgerBtn.classList.toggle('open', open);
+            sidebarBackdrop.classList.toggle('show', open);
+        }
+
+        burgerBtn.addEventListener('click', () => toggleSidebar());
+        sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+        sidebar.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', () => toggleSidebar(false));
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('open')) toggleSidebar(false);
+        });
+
+        function fmt(iso) {
+            const [date, time] = iso.split(' ');
+            const [y, m, d] = date.split('-');
+            return d + '.' + m + '.' + y + ', ' + time;
+        }
+
+        // Список пользователей для фильтра строится из данных
+        const userSelect = document.getElementById('filterUser');
+        [...new Set(log.map((l) => l.user))].sort((a, b) => a.localeCompare(b, 'ru')).forEach((u) => {
+            const opt = document.createElement('option');
+            opt.textContent = u;
+            userSelect.appendChild(opt);
+        });
+
+        function getFiltered() {
+            const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+            const user = userSelect.value;
+            const type = document.getElementById('filterType').value;
+            const from = document.getElementById('filterFrom').value;
+            const to = document.getElementById('filterTo').value;
+
+            const list = log.filter((l) => {
+                const day = l.iso.slice(0, 10);
+                return (!q || l.object.toLowerCase().includes(q) || l.text.toLowerCase().includes(q)) &&
+                    (!user || l.user === user) &&
+                    (!type || l.type === type) &&
+                    (!from || day >= from) &&
+                    (!to || day <= to);
+            });
+
+            list.sort((a, b) => String(a[sortKey]).localeCompare(String(b[sortKey]), 'ru') * sortDir);
+            return list;
+        }
+
+        function render() {
+            const list = getFiltered();
+            const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+            if (page > pages) page = pages;
+
+            const slice = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+            body.innerHTML = '';
+            cardsList.innerHTML = '';
+
+            document.getElementById('logCount').textContent = 'Найдено ' + list.length + ' из ' + log.length + ' записей';
+
+            if (!slice.length) {
+                const tr = el('tr', 'empty-row');
+                const td = el('td', '', 'Записи по заданным условиям не найдены.');
+                td.colSpan = 6;
+                tr.appendChild(td);
+                body.appendChild(tr);
+
+                cardsList.appendChild(el('div', 'empty-cards', 'Записи по заданным условиям не найдены.'));
+            }
+
+            slice.forEach((l) => {
+                /* --- строка таблицы --- */
+                const tr = document.createElement('tr');
+                tr.appendChild(el('td', '', fmt(l.iso)));
+                tr.appendChild(el('td', '', l.user));
+
+                const tTd = el('td');
+                tTd.appendChild(el('span', 'badge ' + TYPES[l.type][1], TYPES[l.type][0]));
+                tr.appendChild(tTd);
+
+                const oTd = el('td');
+                oTd.appendChild(el('strong', '', l.object));
+                tr.appendChild(oTd);
+
+                tr.appendChild(el('td', 'text-cell col-text', l.text));
+
+                const aTd = el('td');
+                const btn = el('button', 'btn btn-secondary btn-sm', 'Детали');
+                btn.type = 'button';
+                btn.addEventListener('click', () => openDetail(l.id));
+                aTd.appendChild(btn);
+                tr.appendChild(aTd);
+
+                body.appendChild(tr);
+
+                /* --- карточка для телефона --- */
+                const card = el('div', 'log-card');
+
+                const cardTop = el('div', 'log-card-top');
+                cardTop.appendChild(el('span', 'badge ' + TYPES[l.type][1], TYPES[l.type][0]));
+                card.appendChild(cardTop);
+
+                card.appendChild(el('div', 'log-card-date', fmt(l.iso) + ' · ' + l.user));
+                card.appendChild(el('div', 'log-card-object', l.object));
+                card.appendChild(el('div', 'log-card-text', l.text));
+
+                const cardActions = el('div', 'log-card-actions');
+                const cardBtn = el('button', 'btn btn-secondary btn-sm', 'Детали');
+                cardBtn.type = 'button';
+                cardBtn.addEventListener('click', () => openDetail(l.id));
+                cardActions.appendChild(cardBtn);
+                card.appendChild(cardActions);
+
+                cardsList.appendChild(card);
+            });
+
+            renderPagination(pages, list.length);
+        }
+
+        function renderPagination(pages, total) {
+            const box = document.getElementById('pagination');
+            box.innerHTML = '';
+
+            const prev = el('button', 'page-btn', '‹');
+            prev.type = 'button';
+            prev.disabled = page === 1;
+            prev.addEventListener('click', () => { page--; render(); });
+            box.appendChild(prev);
+
+            for (let i = 1; i <= pages; i++) {
+                const b = el('button', 'page-btn' + (i === page ? ' active' : ''), String(i));
+                b.type = 'button';
+                b.addEventListener('click', () => { page = i; render(); });
+                box.appendChild(b);
+            }
+
+            const next = el('button', 'page-btn', '›');
+            next.type = 'button';
+            next.disabled = page === pages;
+            next.addEventListener('click', () => { page++; render(); });
+            box.appendChild(next);
+
+            box.appendChild(el('span', 'pagination-info', 'Страница ' + page + ' из ' + pages + ' · всего ' + total));
+        }
+
+        ['filterSearch', 'filterUser', 'filterType', 'filterFrom', 'filterTo'].forEach((id) => {
+            document.getElementById(id).addEventListener('input', () => { page = 1; render(); });
+        });
+
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            ['filterSearch', 'filterUser', 'filterType', 'filterFrom', 'filterTo'].forEach((id) => {
+                document.getElementById(id).value = '';
+            });
+            page = 1;
+            render();
+        });
+
+        document.querySelectorAll('th.sortable').forEach((th) => {
+            th.addEventListener('click', () => {
+                const key = th.dataset.sort;
+                sortDir = sortKey === key ? -sortDir : 1;
+                sortKey = key;
+                render();
+            });
+        });
+
+        // ---------- Детали записи ----------
+        const detailModal = document.getElementById('detailModal');
+
+        function openDetail(id) {
+            const l = log.find((x) => x.id === id);
+
+            document.getElementById('detailTitle').textContent = TYPES[l.type][0] + ': ' + l.object;
+            document.getElementById('detailSub').textContent = l.text;
+
+            const items = [
+                ['Дата и время', fmt(l.iso)],
+                ['Пользователь', l.user],
+                ['IP-адрес', l.ip],
+                ['Тип действия', TYPES[l.type][0]]
+            ];
+
+            const grid = document.getElementById('detailGrid');
+            grid.innerHTML = '';
+            items.forEach(([label, value]) => {
+                const item = el('div', 'detail-item');
+                item.appendChild(el('small', '', label));
+                item.appendChild(el('strong', '', value));
+                grid.appendChild(item);
+            });
+
+            document.getElementById('detailBefore').textContent = l.before;
+            document.getElementById('detailAfter').textContent = l.after;
+            detailModal.classList.add('open');
+        }
+
+        function closeDetail() { detailModal.classList.remove('open'); }
+
+        document.getElementById('closeDetailBtn').addEventListener('click', closeDetail);
+        document.getElementById('okDetailBtn').addEventListener('click', closeDetail);
+        detailModal.addEventListener('click', (e) => { if (e.target === detailModal) closeDetail(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (detailModal.classList.contains('open')) closeDetail();
+            if (sidebar.classList.contains('open')) toggleSidebar(false);
+        });
+
+        // ---------- Экспорт в CSV (с учётом фильтров) ----------
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const list = getFiltered();
+
+            if (!list.length) {
+                showToast('Нет записей для экспорта');
+                return;
+            }
+
+            const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+
+            const rows = [
+                ['Дата и время', 'Пользователь', 'Действие', 'Объект', 'Описание', 'IP-адрес', 'Было', 'Стало']
+                    .map(esc).join(';')
+            ];
+
+            list.forEach((l) => {
+                rows.push([
+                    fmt(l.iso), l.user, TYPES[l.type][0], l.object,
+                    l.text, l.ip, l.before, l.after
+                ].map(esc).join(';'));
+            });
+
+            // BOM нужен, чтобы Excel правильно показал кириллицу
+            const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'zhurnal_deystviy.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            showToast('Экспортировано записей: ' + list.length);
+        });
+
+        render();
+    </script>
+</body>
+</html>
